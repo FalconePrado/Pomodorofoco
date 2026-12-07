@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101014">
+  <meta name="description" content="Organize seus estudos com sessões de foco e pausas no seu ritmo.">
+  <title>Foco — Pomodoro para estudos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="Foco, início">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none"><path d="M16 4.5v3M16 24.5v3M27.5 16h-3M7.5 16h-3M24.13 7.87 22 10M10 22l-2.13 2.13M24.13 24.13 22 22M10 10 7.87 7.87" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><circle cx="16" cy="16" r="6.25" stroke="currentColor" stroke-width="2.5"/></svg>
+        </span>
+        <span>foco<span class="brand-period">.</span></span>
+      </a>
+
+      <label class="sr-only" for="task-search">Pesquisar tarefas agendadas</label>
+      <div class="sidebar-search">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.8" cy="8.8" r="5.8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m13.2 13.2 4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <input id="task-search" type="search" placeholder="Pesquisar tarefas..." autocomplete="off">
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Navegação principal">
+        <button class="sidebar-item is-active" data-view="today" aria-current="page"><span class="sidebar-icon today-icon" aria-hidden="true">☼</span><span>Hoje</span><span class="sidebar-meta" id="today-sidebar-meta">0m&nbsp;&nbsp; 0</span></button>
+        <button class="sidebar-item" data-view="tomorrow"><span class="sidebar-icon tomorrow-icon" aria-hidden="true">◒</span><span>Amanhã</span><span class="sidebar-meta" id="tomorrow-sidebar-meta">0m&nbsp;&nbsp; 0</span></button>
+        <button class="sidebar-item" data-view="week"><span class="sidebar-icon week-icon" aria-hidden="true">▦</span><span>Esta Semana</span></button>
+        <button class="sidebar-item" data-view="planned"><span class="sidebar-icon planned-icon" aria-hidden="true">▣</span><span>Planejado</span><span class="sidebar-meta" id="planned-sidebar-meta">0m&nbsp;&nbsp; 0</span></button>
+        <button class="sidebar-item" type="button" disabled><span class="sidebar-icon events-icon" aria-hidden="true">▤</span><span>Eventos</span></button>
+        <button class="sidebar-item" data-view="completed"><span class="sidebar-icon completed-icon" aria-hidden="true">◉</span><span>Concluído</span></button>
+        <button class="sidebar-item" data-view="tasks"><span class="sidebar-icon tasks-icon" aria-hidden="true">▱</span><span>Tarefas</span><span class="sidebar-meta" id="tasks-sidebar-meta">0m&nbsp;&nbsp; 0</span></button>
+        <button class="sidebar-item" data-view="statistics"><span class="sidebar-icon week-icon" aria-hidden="true">⌁</span><span>Estatísticas</span></button>
+      </nav>
+      <div class="sidebar-projects-section">
+        <p class="sidebar-section-label">PROJETOS</p>
+        <nav class="sidebar-projects" id="project-list" aria-label="Projetos"></nav>
+      </div>
+      <button class="create-project-button" id="create-project-button" type="button"><span aria-hidden="true">+</span> Criar projeto</button>
+    </aside>
+
+    <div class="page-shell">
+    <header class="topbar">
+      <div class="topbar-note"><span class="status-dot"></span> seu espaço de estudos</div>
+      <span class="topbar-user"><span class="user-avatar">F</span> falconepradopt <span aria-hidden="true">⌄</span></span>
+    </header>
+
+    <main>
+      <section class="home-view" id="home-view">
+      <section class="intro day-heading" aria-labelledby="page-title">
+      <div>
+        <p class="eyebrow" id="today-date-label">SEU PLANO DE ESTUDOS</p>
+        <h1 id="page-title">Hoje</h1>
+      </div>
+      <span class="day-heading-mark" aria-hidden="true">↕</span>
+      <button class="rename-project-button" id="rename-project-button" type="button" hidden>Renomear projeto</button>
+      </section>
+
+      <div class="summary-scope" id="project-summary-scope" role="group" aria-label="Período do resumo do projeto" hidden>
+        <button type="button" class="summary-scope-button" data-summary-scope="daily" aria-pressed="true">Diário</button>
+        <button type="button" class="summary-scope-button" data-summary-scope="general" aria-pressed="false">Geral</button>
+      </div>
+      <section class="today-summary" id="today-summary" aria-label="Resumo de hoje">
+      <article class="today-stat"><strong id="estimated-time">0</strong><span>min</span><p id="estimated-time-label">Prazo estimado</p></article>
+      <article class="today-stat"><strong id="pending-count">0</strong><p>Tarefas pendentes</p></article>
+      <article class="today-stat"><strong id="elapsed-time">0</strong><span>min</span><p>Tempo percorrido</p></article>
+      <article class="today-stat"><strong id="completed-count-today">0</strong><p>Tarefas concluídas</p></article>
+      </section>
+      <p class="summary-scope-note" id="project-summary-note" hidden>Repetições sem data limite: próximos 7 dias.</p>
+
+      <div class="workspace">
+      <section class="timer-card" aria-label="Temporizador Pomodoro">
+        <div class="timer-topline">
+          <span class="card-kicker"><span class="sparkle" aria-hidden="true">✳</span> SEU TEMPO</span>
+          <div class="timer-topline-actions">
+            <span class="session-count"><span id="completed-count">0</span> sessões concluídas</span>
+            <button class="open-focus-button" id="open-focus-screen" type="button" aria-label="Abrir tela de foco" title="Abrir tela de foco">⛶</button>
+          </div>
+        </div>
+        <div class="timer-content">
+          <div class="mode-switch" role="group" aria-label="Modo do temporizador">
+            <button class="mode-button is-active" data-mode="focus" aria-pressed="true">Foco</button>
+            <button class="mode-button" data-mode="short" aria-pressed="false">Pausa curta</button>
+            <button class="mode-button" data-mode="long" aria-pressed="false">Pausa longa</button>
+            </div>
+          <div class="timer-display" aria-live="off">
+            <svg class="timer-ring" viewBox="0 0 220 220" aria-hidden="true">
+              <circle class="ring-track" cx="110" cy="110" r="100"></circle>
+              <circle class="ring-progress" id="timer-progress" cx="110" cy="110" r="100"></circle>
+            </svg>
+            <div class="timer-center">
+              <span class="timer-caption" id="timer-caption">HORA DE FOCAR</span>
+              <span class="time-value" id="time-value" role="timer" aria-label="25 minutos restantes">25:00</span>
+              <span class="timer-hint" id="timer-hint">um bloco de cada vez</span>
+            </div>
+          </div>
+          <div class="timer-actions">
+            <button class="start-button" id="start-button">
+              <svg id="start-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M6.5 4.8v10.4a.8.8 0 0 0 1.2.7l8-5.2a.8.8 0 0 0 0-1.4l-8-5.2a.8.8 0 0 0-1.2.7Z" fill="currentColor"/></svg>
+              <span id="start-label">Começar foco</span>
+            </button>
+            <button class="reset-button" id="reset-button" aria-label="Reiniciar temporizador" title="Reiniciar temporizador">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.2 6.6A6.2 6.2 0 1 1 3.8 11M4.2 3.8v2.8H7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+          </div>
+
+          <p class="current-task"><span class="task-indicator"></span><span id="current-task-label">Escolha uma tarefa para começar</span></p>
+          <div class="cycle-progress" aria-label="Progresso das sessões">
+            <div class="cycle-label"><span>SEU CICLO</span><span id="cycle-label">0 de 4 sessões</span></div>
+            <div class="cycle-track"><div class="cycle-fill" id="cycle-fill"></div></div>
+          </div>
+        </section>
+
+        <aside class="tasks-card" aria-labelledby="tasks-title">
+          <div class="tasks-heading">
+            <div>
+              <p class="card-kicker"><span class="task-heading-icon" aria-hidden="true">↗</span> POMODOROS AGENDADOS</p>
+              <h2 id="tasks-title">Tarefas de hoje<span>.</span></h2>
+            </div>
+            <span class="task-total" id="task-total">0</span>
+          </div>
+
+          <form class="task-form" id="task-form">
+            <button class="task-submit-button" type="submit" aria-label="Adicionar tarefa" title="Adicionar tarefa">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </button>
+            <label class="sr-only" for="task-input">Adicionar uma tarefa de estudo</label>
+            <input id="task-input" type="text" maxlength="100" placeholder="Adicionar uma tarefa..." autocomplete="off">
+            <label class="sr-only" for="task-date">Data agendada</label>
+            <input id="task-date" type="hidden" aria-label="Data agendada">
+            <label class="sr-only" for="task-pomos">Pomodoros planejados</label>
+            <input id="task-pomos" type="hidden" min="1" max="20" value="1" aria-label="Pomodoros planejados">
+            <div class="pomo-control-group" role="group" aria-label="Quantidade de Pomodoros">
+              <button class="pomo-choice is-active" type="button" data-pomos="1" aria-label="Planejar 1 Pomodoro" aria-pressed="true"><span aria-hidden="true">◷</span></button>
+              <button class="pomo-choice" type="button" data-pomos="2" aria-label="Planejar 2 Pomodoros" aria-pressed="false"><span aria-hidden="true">◷</span></button>
+              <button class="pomo-choice" type="button" data-pomos="3" aria-label="Planejar 3 Pomodoros" aria-pressed="false"><span aria-hidden="true">◷</span></button>
+              <button class="pomo-choice" type="button" data-pomos="4" aria-label="Planejar 4 Pomodoros" aria-pressed="false"><span aria-hidden="true">◷</span></button>
+              <button class="pomo-choice" type="button" data-pomos="5" aria-label="Planejar 5 Pomodoros" aria-pressed="false"><span aria-hidden="true">◷</span></button>
+              <button class="pomo-more-button" id="pomo-more-button" type="button" aria-label="Mais quantidades de Pomodoros" aria-expanded="false">›</button>
+              <div class="pomo-more-menu" id="pomo-more-menu" hidden></div>
+            </div>
+            <div class="new-task-project">
+              <button class="project-picker-button" id="project-picker-button" type="button" aria-label="Escolher projeto para a tarefa" aria-expanded="false" aria-controls="project-picker-menu">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4.5h5l1.5 2H17v9H3z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M3 7h14" stroke="currentColor" stroke-width="1.5"/></svg>
+              </button>
+              <div class="project-picker-menu" id="project-picker-menu" role="menu" aria-label="Escolher projeto" hidden></div>
+            </div>
+          </form>
+
+          <section class="completed-projects" id="completed-projects" aria-labelledby="completed-projects-title" hidden>
+            <h3 id="completed-projects-title">Projetos concluídos</h3>
+            <ul id="completed-project-list"></ul>
+          </section>
+          <ul class="task-list" id="task-list" aria-live="polite"></ul>
+          <div class="empty-state" id="empty-state">
+            <span class="empty-icon" aria-hidden="true">✳</span>
+            <p>Sem tarefas agendadas</p>
+            <span>Adicione uma tarefa e defina quantos Pomodoros ela precisa.</span>
+          </div>
+
+          <div class="tasks-footer">
+            <span class="footer-mark" aria-hidden="true">✳</span>
+            <p>Feito é melhor que perfeito.<br><strong>Continue no seu ritmo.</strong></p>
+          </div>
+        </aside>
+      </div>
+      </section>
+
+      <section class="statistics-view" id="statistics-view" aria-labelledby="statistics-title" hidden>
+        <div class="stats-intro">
+          <p class="eyebrow">SEU CAMINHO, NO SEU RITMO</p>
+          <h1 id="statistics-title">Olha só o quanto<br class="mobile-break"> você já avançou<span>.</span></h1>
+          <p class="intro-copy">Cada sessão conta. Acompanhe seu progresso nos últimos 7 dias.</p>
+        </div>
+
+        <div class="stats-scope" role="group" aria-label="Tipo de estatística">
+          <button type="button" class="scope-button" data-stats-scope="general" aria-pressed="true">Geral</button>
+          <button type="button" class="scope-button" data-stats-scope="theme" aria-pressed="false">Por tema</button>
+        </div>
+
+        <div class="stats-theme-panel" id="stats-theme-panel" hidden>
+          <div class="theme-chips" id="stats-theme-chips" role="group" aria-label="Escolha o tema"></div>
+          <h2 class="breakdown-title" id="stats-breakdown-title"></h2>
+          <ul class="theme-breakdown" id="stats-breakdown"></ul>
+        </div>
+
+        <div class="stats-summary" aria-label="Resumo dos estudos">
+          <article class="summary-card">
+            <span class="summary-icon" aria-hidden="true">◷</span>
+            <span class="summary-label">TEMPO HOJE</span>
+            <strong class="summary-value" id="today-study-time">0 min</strong>
+            <span class="summary-note">de estudo focado</span>
+          </article>
+          <article class="summary-card">
+            <span class="summary-icon summary-icon-orange" aria-hidden="true">✳</span>
+            <span class="summary-label">SESSÕES NA SEMANA</span>
+            <strong class="summary-value" id="week-session-count">0</strong>
+            <span class="summary-note">blocos de foco concluídos</span>
+          </article>
+          <article class="summary-card">
+            <span class="summary-icon summary-icon-blue" aria-hidden="true">↗</span>
+            <span class="summary-label">TEMPO NA SEMANA</span>
+            <strong class="summary-value" id="week-study-time">0 min</strong>
+            <span class="summary-note">de dedicação aos estudos</span>
+          </article>
+        </div>
+
+        <div class="charts-grid">
+          <article class="chart-card">
+            <div class="chart-heading">
+              <div>
+                <p class="card-kicker">CONSTÂNCIA</p>
+                <h2>Sessões por dia<span>.</span></h2>
+              </div>
+              <span class="chart-legend"><span class="legend-dot bar-dot"></span> sessões</span>
+            </div>
+            <p class="chart-description">Blocos de foco concluídos em cada dia.</p>
+            <div class="chart-wrap">
+              <svg id="sessions-chart" class="stats-chart" viewBox="0 0 680 250" role="img" aria-label="Gráfico de barras com sessões de foco concluídas por dia nos últimos 7 dias"></svg>
+            </div>
+          </article>
+
+          <article class="chart-card">
+            <div class="chart-heading">
+              <div>
+                <p class="card-kicker">TEMPO DE ESTUDO</p>
+                <h2>Horas por dia<span>.</span></h2>
+              </div>
+              <span class="chart-legend"><span class="legend-dot line-dot"></span> horas</span>
+            </div>
+            <p class="chart-description">Seu tempo de estudo focado, dia após dia.</p>
+            <div class="chart-wrap">
+              <svg id="hours-chart" class="stats-chart" viewBox="0 0 680 250" role="img" aria-label="Gráfico de linha com horas estudadas por dia nos últimos 7 dias"></svg>
+            </div>
+          </article>
+        </div>
+        <p class="stats-footnote"><span class="status-dot"></span> Os dados são salvos neste navegador e atualizados ao concluir uma sessão de foco.</p>
+      </section>
+
+      <footer class="page-footer">
+        <span>UM POUCO TODOS OS DIAS FAZ DIFERENÇA.</span>
+        <span>RESPIRE. RECOMECE. <span class="footer-heart">♥</span></span>
+      </footer>
+    </main>
+  </div>
+      <aside class="task-details-panel" id="task-details-panel" aria-label="Detalhes da tarefa" aria-hidden="true" hidden>
+        <header class="task-details-header">
+          <div class="detail-title-area">
+            <h2 id="detail-task-name-heading"><button class="detail-task-name-button" id="edit-task-name" type="button" aria-label="Renomear tarefa"><span id="detail-task-name"></span><span class="detail-edit-icon" aria-hidden="true">✎</span></button></h2>
+            <form class="detail-rename-form" id="detail-rename-form" hidden>
+              <label class="sr-only" for="detail-task-name-input">Nome da tarefa</label>
+              <input id="detail-task-name-input" type="text" maxlength="100" autocomplete="off" required aria-describedby="detail-rename-error">
+              <p class="detail-rename-error" id="detail-rename-error" role="alert"></p>
+              <div class="detail-rename-actions">
+                <button type="button" id="cancel-task-rename">Cancelar</button>
+                <button type="submit">Salvar</button>
+              </div>
+            </form>
+          </div>
+          <button class="details-close-button" id="close-task-details" type="button" aria-label="Fechar detalhes">×</button>
+        </header>
+
+        <div class="task-details-content">
+          <button class="detail-setting-row" id="detail-pomodoro-button" type="button" aria-expanded="false">
+            <span class="detail-setting-icon" aria-hidden="true">◷</span>
+            <span>Pomodoro</span>
+            <span class="detail-setting-value" id="detail-pomodoro-value"></span>
+          </button>
+          <div class="details-popover pomo-config-popover" id="pomo-config-popover" role="dialog" aria-label="Configurar Pomodoro" hidden>
+            <h3>Tempo de Pomodoro estimado</h3>
+            <p class="popover-estimate" id="pomo-estimate-preview"></p>
+            <div class="pomo-config-fields">
+              <label>Pomodoros previstos<input id="detail-planned-pomos" type="number" min="1" max="20"></label>
+              <label>Duração do Pomodoro<input id="detail-focus-minutes" type="number" min="1" max="90"></label>
+            </div>
+            <div class="details-popover-actions">
+              <button type="button" class="details-cancel-button" data-close-popover="pomo-config-popover">Cancelar</button>
+              <button type="button" class="details-confirm-button" id="save-pomodoro-config">Confirmar</button>
+            </div>
+          </div>
+
+          <button class="detail-setting-row" id="detail-schedule-button" type="button" aria-expanded="false">
+            <span class="detail-setting-icon" aria-hidden="true">▦</span>
+            <span>Dia agendado</span>
+            <span class="detail-setting-value" id="detail-schedule-value"></span>
+          </button>
+          <div class="details-popover date-config-popover" id="schedule-popover" role="dialog" aria-label="Alterar dia agendado" hidden>
+            <label for="detail-schedule-input">Dia agendado</label>
+            <input id="detail-schedule-input" type="date">
+            <p id="schedule-help">Altera o dia de início, sem mudar a data limite.</p>
+            <p class="deadline-error" id="schedule-error" role="alert"></p>
+            <div class="details-popover-actions">
+              <button type="button" class="details-cancel-button" data-close-popover="schedule-popover">Cancelar</button>
+              <button type="button" class="details-confirm-button" id="save-schedule-button">Confirmar</button>
+            </div>
+          </div>
+
+          <button class="detail-setting-row" id="detail-deadline-button" type="button" aria-expanded="false">
+            <span class="detail-setting-icon" aria-hidden="true">▦</span>
+            <span>Data limite</span>
+            <span class="detail-setting-value" id="detail-deadline-value">Algum dia</span>
+          </button>
+          <div class="details-popover date-config-popover" id="deadline-popover" role="dialog" aria-label="Definir data limite" hidden>
+            <label for="detail-deadline-input">Data limite</label>
+            <input id="detail-deadline-input" type="date">
+            <p class="deadline-error" id="deadline-error" role="alert"></p>
+            <div class="details-popover-actions">
+              <button type="button" class="details-cancel-button" id="clear-deadline-button">Remover</button>
+              <button type="button" class="details-confirm-button" id="save-deadline-button">Confirmar</button>
+            </div>
+          </div>
+
+          <button class="detail-setting-row" id="detail-project-button" type="button" aria-expanded="false">
+            <span class="detail-setting-icon" aria-hidden="true">☷</span>
+            <span>Projeto</span>
+            <span class="detail-setting-value" id="detail-project-value">Tarefas</span>
+          </button>
+          <div class="details-popover project-detail-menu" id="detail-project-menu" role="menu" aria-label="Selecionar projeto" hidden></div>
+
+          <button class="detail-setting-row" id="detail-reminder-button" type="button" aria-expanded="false">
+            <span class="detail-setting-icon" aria-hidden="true">♧</span>
+            <span>Lembrete</span>
+            <span class="detail-setting-value" id="detail-reminder-value">Nenhum</span>
+          </button>
+          <div class="details-popover reminder-config-popover" id="reminder-popover" role="dialog" aria-label="Configurar lembrete" hidden>
+            <label class="reminder-toggle"><input id="detail-reminder-enabled" type="checkbox"> Receber notificação para iniciar o Pomodoro</label>
+            <label for="detail-reminder-at">Data e hora</label>
+            <input id="detail-reminder-at" type="datetime-local">
+            <p class="reminder-help">A página precisa permanecer aberta para disparar o lembrete.</p>
+            <p class="reminder-error" id="reminder-error" role="alert"></p>
+            <div class="details-popover-actions">
+              <button type="button" class="details-cancel-button" data-close-popover="reminder-popover">Cancelar</button>
+              <button type="button" class="details-confirm-button" id="save-reminder-button">Confirmar</button>
+            </div>
+          </div>
+
+          <button class="detail-setting-row" id="detail-repeat-button" type="button" aria-expanded="false">
+            <span class="detail-setting-icon" aria-hidden="true">⟳</span>
+            <span>Repetir</span>
+            <span class="detail-setting-value" id="detail-repeat-value">Nenhum</span>
+          </button>
+          <div class="details-popover repeat-config-popover" id="repeat-popover" role="dialog" aria-label="Configurar repetição" hidden>
+            <label class="repeat-toggle"><input id="detail-repeat-daily" type="checkbox"> Todos os dias</label>
+            <fieldset class="repeat-weekdays">
+              <legend>Dias da semana</legend>
+              <label><input type="checkbox" data-repeat-day="0"> Domingo</label>
+              <label><input type="checkbox" data-repeat-day="1"> Segunda-feira</label>
+              <label><input type="checkbox" data-repeat-day="2"> Terça-feira</label>
+              <label><input type="checkbox" data-repeat-day="3"> Quarta-feira</label>
+              <label><input type="checkbox" data-repeat-day="4"> Quinta-feira</label>
+              <label><input type="checkbox" data-repeat-day="5"> Sexta-feira</label>
+              <label><input type="checkbox" data-repeat-day="6"> Sábado</label>
+            </fieldset>
+            <p id="detail-repeat-help">Você pode iniciar a tarefa apenas nos dias selecionados, até a data limite. No projeto, ela continua visível para edição. Sem prazo, a repetição continua. Nenhum dia selecionado desativa a repetição.</p>
+            <div class="details-popover-actions">
+              <button type="button" class="details-cancel-button" data-close-popover="repeat-popover">Cancelar</button>
+              <button type="button" class="details-confirm-button" id="save-repeat-button">Confirmar</button>
+            </div>
+          </div>
+
+          <button class="detail-add-stage" type="button" id="detail-add-stage">＋ Adicionar etapa</button>
+          <form class="detail-stage-form" id="detail-stage-form" hidden>
+            <label for="detail-stage-name">Nome da etapa</label>
+            <input id="detail-stage-name" type="text" maxlength="100" autocomplete="off" required>
+            <div class="detail-stage-form-actions">
+              <label for="detail-stage-goal">Pomodoros</label>
+              <input id="detail-stage-goal" type="number" min="1" max="20" value="2">
+              <button type="submit">Adicionar</button>
+            </div>
+          </form>
+          <ul class="detail-stage-list" id="detail-stage-list" aria-label="Etapas da tarefa"></ul>
+          <label class="detail-notes-label" for="detail-notes">Adicionar nota</label>
+          <textarea id="detail-notes" rows="3" placeholder="Escreva uma nota..."></textarea>
+        </div>
+      </aside>
+    <dialog class="project-dialog" id="project-dialog" aria-labelledby="project-dialog-title">
+      <form id="project-form">
+        <h2 id="project-dialog-title">Criar projeto</h2>
+        <label class="sr-only" for="project-name">Nome do projeto</label>
+        <input id="project-name" type="text" maxlength="60" placeholder="Nome do projeto" autocomplete="off" required>
+        <fieldset class="project-colors" id="project-colors">
+          <legend class="sr-only">Cor do projeto</legend>
+        </fieldset>
+        <p class="project-error" id="project-error" role="alert"></p>
+        <div class="project-dialog-actions">
+          <button class="project-cancel-button" id="cancel-project-button" type="button">Cancelar</button>
+          <button class="project-create-submit" type="submit">Confirmar</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog class="project-dialog delete-project-dialog" id="delete-project-dialog" aria-labelledby="delete-project-title" aria-describedby="delete-project-description">
+      <form id="delete-project-form">
+        <h2 id="delete-project-title">Excluir projeto</h2>
+        <p id="delete-project-description"></p>
+        <p class="delete-project-help">O histórico de sessões concluídas será mantido.</p>
+        <p class="project-error" id="delete-project-error" role="alert"></p>
+        <div class="project-dialog-actions">
+          <button class="project-cancel-button" id="cancel-delete-project" type="button">Cancelar</button>
+          <button class="project-delete-submit" type="submit">Excluir projeto</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog class="focus-screen" id="focus-screen" aria-labelledby="focus-screen-title">
+      <div class="focus-fullscreen-container" id="focus-fullscreen-container">
+      <svg class="focus-landscape" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="focus-sky" x2="0" y2="1">
+            <stop stop-color="#161c38"/><stop offset=".65" stop-color="#535a77"/><stop offset="1" stop-color="#242b40"/>
+          </linearGradient>
+          <linearGradient id="focus-water" x2="0" y2="1">
+            <stop stop-color="#607084"/><stop offset="1" stop-color="#141d30"/>
+          </linearGradient>
+          <pattern id="focus-stars" width="125" height="97" patternUnits="userSpaceOnUse">
+            <circle cx="12" cy="21" r="1" fill="#fff" opacity=".6"/><circle cx="72" cy="12" r=".7" fill="#fff" opacity=".55"/>
+            <circle cx="110" cy="58" r="1" fill="#fff" opacity=".4"/><circle cx="46" cy="75" r=".7" fill="#fff" opacity=".5"/>
+          </pattern>
+        </defs>
+        <rect width="1600" height="900" fill="url(#focus-sky)"/>
+        <rect width="1600" height="660" fill="url(#focus-stars)"/>
+        <path d="M0 620 195 515 330 578 440 530 550 584 774 367 989 592 1130 509 1300 575 1440 492 1600 567 1600 750 0 750Z" fill="#20283c"/>
+        <path d="m668 478 106-111 109 116-62-42-24 10-23-32-30 27-25-3Z" fill="#a2a9b5" opacity=".36"/>
+        <path d="M0 650 150 596 270 615 395 586 540 630 690 606 840 634 1050 605 1200 628 1370 591 1600 635 1600 747 0 747Z" fill="#111a28"/>
+        <path d="M0 710 Q350 683 700 708 T1600 700 V900 H0Z" fill="url(#focus-water)"/>
+        <path d="M0 730 Q400 715 800 731 T1600 723" fill="none" stroke="#a2afbf" stroke-opacity=".16" stroke-width="8"/>
+      </svg>
+      <div class="focus-screen-content">
+        <header class="focus-screen-header">
+          <button class="focus-back-button" id="close-focus-screen" type="button" aria-label="Minimizar Pomodoro" title="Minimizar Pomodoro">⌄</button>
+          <button class="focus-back-button focus-compact-button" type="button" disabled aria-label="Modo compacto" title="Disponível em uma próxima etapa">▣</button>
+          <h2 class="sr-only" id="focus-screen-title">Tela de foco</h2>
+        </header>
+        <div class="focus-layout">
+          <section class="focus-main" aria-label="Temporizador">
+            <p class="focus-current-task" id="focus-current-task">Escolha uma tarefa para começar</p>
+            <div class="focus-clock">
+              <svg viewBox="0 0 220 220" aria-hidden="true">
+                <circle class="focus-ring-track" cx="110" cy="110" r="100"></circle>
+                <circle class="focus-ring-progress" id="focus-ring-progress" cx="110" cy="110" r="100"></circle>
+              </svg>
+              <div class="focus-clock-content">
+                <span class="focus-mode-caption" id="focus-mode-caption">Foco</span>
+                <span class="focus-time" id="focus-time" role="timer">25:00</span>
+              </div>
+            </div>
+            <button class="focus-start-button" id="focus-start-button" type="button">
+              <span id="focus-start-icon" aria-hidden="true">▶</span><span id="focus-start-label">Começar foco</span>
+            </button>
+            <button class="focus-finish-button" id="focus-finish-button" type="button" hidden>Finalizar e salvar</button>
+            <div class="focus-tools">
+              <button id="focus-fullscreen-button" type="button"><span aria-hidden="true">⛶</span><span>Tela cheia</span></button>
+              <button id="timer-direction-button" type="button"><span aria-hidden="true">⌛</span><span>Modo do timer</span></button>
+              <button id="ambient-sound-button" type="button"><span aria-hidden="true">♫</span><span>Som ambiente</span></button>
+            </div>
+          </section>
+          <aside class="focus-sidebar" id="focus-sidebar" aria-label="Resumo do foco">
+            <section class="focus-panel">
+              <h3>Tempo de foco hoje</h3>
+              <p class="focus-today-total"><strong id="focus-today-minutes">0</strong> min</p>
+            </section>
+            <section class="focus-panel focus-tasks-panel">
+              <h3>Hoje</h3>
+              <p class="focus-panel-note" id="focus-task-note" hidden>Pause o foco para trocar de tarefa.</p>
+              <ul class="focus-task-list" id="focus-task-list"></ul>
+              <p class="focus-empty" id="focus-tasks-empty">Nenhuma tarefa agendada para hoje.</p>
+            </section>
+            <section class="focus-panel focus-history-panel">
+              <h3>Registros de foco de hoje</h3>
+              <ul class="focus-history-list" id="focus-history-list"></ul>
+              <p class="focus-empty" id="focus-history-empty">Nenhuma sessão concluída hoje.</p>
+            </section>
+          </aside>
+        </div>
+        <button class="focus-sidebar-toggle" id="focus-sidebar-toggle" type="button" aria-controls="focus-sidebar" aria-expanded="true" aria-label="Ocultar resumo do foco" title="Ocultar resumo do foco">›</button>
+      </div>
+      <dialog class="timer-direction-dialog" id="timer-direction-dialog" aria-labelledby="timer-direction-title">
+        <form id="timer-direction-form">
+          <h2 id="timer-direction-title">Modo do timer</h2>
+          <label class="timer-direction-option">
+            <input type="radio" name="timer-direction" value="down" checked>
+            <span><strong id="timer-countdown-label">25:00 → 00:00</strong><small>Contagem regressiva até o fim do timer.</small></span>
+          </label>
+          <label class="timer-direction-option">
+            <input type="radio" name="timer-direction" value="up">
+            <span><strong>00:00 → ∞</strong><small>Comece a contar em 00:00 até finalizar manualmente.</small></span>
+          </label>
+          <div class="timer-direction-actions">
+            <button id="timer-direction-cancel" type="button">Cancelar</button>
+            <button type="submit">Confirmar</button>
+          </div>
+        </form>
+      </dialog>
+      <dialog class="ambient-dialog" id="ambient-dialog" aria-labelledby="ambient-title">
+        <form id="ambient-form">
+          <h2 id="ambient-title">Som ambiente</h2>
+          <div class="ambient-volume">
+            <label for="ambient-volume">Volume</label>
+            <input id="ambient-volume" type="range" min="0" max="100" value="50">
+          </div>
+          <fieldset class="ambient-options">
+            <legend class="sr-only">Escolha um som ambiente</legend>
+            <label class="ambient-option"><input type="radio" name="ambient-sound" value="none" checked><span class="ambient-icon" aria-hidden="true">♫</span><span>Nenhum</span><span class="ambient-check" aria-hidden="true">✓</span></label>
+            <label class="ambient-option"><input type="radio" name="ambient-sound" value="forest"><span class="ambient-icon" aria-hidden="true">♧</span><span>Cabana na floresta</span><span class="ambient-check" aria-hidden="true">✓</span></label>
+            <label class="ambient-option"><input type="radio" name="ambient-sound" value="rain"><span class="ambient-icon" aria-hidden="true">☂</span><span>Chuva no campo</span><span class="ambient-check" aria-hidden="true">✓</span></label>
+            <label class="ambient-option"><input type="radio" name="ambient-sound" value="jazz"><span class="ambient-icon" aria-hidden="true">♪</span><span>Jazz suave</span><span class="ambient-check" aria-hidden="true">✓</span></label>
+          </fieldset>
+          <p class="ambient-error" id="ambient-error" role="alert" hidden></p>
+          <div class="timer-direction-actions">
+            <button id="ambient-cancel" type="button">Cancelar</button>
+            <button id="ambient-confirm" type="submit">Confirmar</button>
+          </div>
+        </form>
+      </dialog>
+      <section class="flip-screen" aria-label="Temporizador em tela cheia">
+        <button class="flip-close" id="flip-close" type="button" aria-label="Sair da tela cheia" title="Sair da tela cheia">×</button>
+        <div class="flip-screen-main">
+          <div class="flip-clock" id="flip-clock" role="timer" aria-label="25 minutos restantes">
+            <div class="flip-card" id="flip-minutes" aria-hidden="true">
+              <div class="flip-half flip-top"><span>25</span></div>
+              <div class="flip-half flip-bottom"><span>25</span></div>
+              <div class="flip-half flip-flap-top"><span>25</span></div>
+              <div class="flip-half flip-flap-bottom"><span>25</span></div>
+            </div>
+            <div class="flip-card" id="flip-seconds" aria-hidden="true">
+              <div class="flip-half flip-top"><span>00</span></div>
+              <div class="flip-half flip-bottom"><span>00</span></div>
+              <div class="flip-half flip-flap-top"><span>00</span></div>
+              <div class="flip-half flip-flap-bottom"><span>00</span></div>
+            </div>
+          </div>
+          <div class="flip-actions">
+            <button class="flip-toggle" id="flip-toggle" type="button" aria-label="Começar foco" title="Começar foco">▶</button>
+            <button class="flip-finish" id="flip-finish" type="button" hidden>Finalizar e salvar</button>
+          </div>
+        </div>
+      </section>
+      </div>
+    </dialog>
+    <section class="mini-timer" id="mini-timer" aria-label="Pomodoro minimizado" hidden>
+      <button class="mini-timer-open" id="mini-timer-open" type="button" aria-label="Expandir Pomodoro" title="Expandir Pomodoro">
+        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M12 4h4v4M16 4l-5 5M8 16H4v-4M4 16l5-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button class="mini-timer-expand" id="mini-timer-expand" type="button" aria-label="Abrir tela de foco" title="Clique duas vezes para abrir a tela de foco">
+        <span class="mini-timer-caption" id="mini-timer-caption">Foco</span>
+        <svg class="mini-timer-digits" id="mini-timer-digits" aria-hidden="true"></svg>
+        <span class="sr-only" id="mini-timer-time" role="timer">25:00</span>
+      </button>
+      <div class="mini-timer-controls">
+        <button class="mini-timer-control" id="mini-timer-toggle" type="button" aria-label="Começar foco" title="Começar foco">▶</button>
+        <button class="mini-timer-control" id="mini-timer-reset" type="button" aria-label="Reiniciar temporizador" title="Reiniciar temporizador">■</button>
+      </div>
+    </section>
+  <script src="ambient-sounds.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
